@@ -1,512 +1,359 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>JSON Viewer Pro – Qắc Sunday</title>
-  <style>
-    :root{
-      --bg:#f6f7fb; --card:#fff; --border:#e5e7eb; --text:#0f172a; --muted:#64748b; --primary:#eb2525;
-      --accent:#eef2ff; --hover:#f8fafc; --line:#e2e8f0; --icon:#475569;
-      --mono: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{margin:0;background:var(--bg);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;color:var(--text)}
-    .app{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;height:100%}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lê Anh Quốc, kỹ sư phần mềm</title>
+<meta name="description" content="Lê Anh Quốc, Senior Software Engineer. Golang, .NET, POS, thương mại điện tử và AI nội bộ cho doanh nghiệp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: white page, near-black ink, one electric blue. Giant name, offset portrait block, big-number stats, numbered sections with a label rail. */
+:root{
+  --bg:#FFFFFF;
+  --ink:#0B0D12;
+  --muted:#5A6070;
+  --line:#E3E5EB;
+  --soft:#F3F5F9;
+  --accent:#1B4DFF;
+  --accent-ink:#FFFFFF;
+  --font:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0A0C10;--ink:#F2F4F8;--muted:#9AA2B3;--line:#232834;--soft:#12151C;--accent:#5C82FF;--accent-ink:#0A0C10;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0A0C10;--ink:#F2F4F8;--muted:#9AA2B3;--line:#232834;--soft:#12151C;--accent:#5C82FF;--accent-ink:#0A0C10;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1rem;line-height:1.7}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2,h3{text-wrap:balance}
+.wrap{max-width:76rem;margin:0 auto;padding:0 1.25rem}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 
-    .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;min-height:0}
-    .panel header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)}
-    .panel header h2{margin:0;font-size:16px;font-weight:700}
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:3.75rem}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:800;text-decoration:none}
+.logo b{display:grid;place-items:center;width:1.7rem;height:1.7rem;background:var(--ink);color:var(--bg);border-radius:4px;font-size:.85rem}
+.nav ul{display:flex;gap:1.5rem;list-style:none;padding:0;font-size:.9rem;font-weight:500}
+.nav ul a{text-decoration:none;color:var(--muted)}
+.nav ul a:hover{color:var(--ink)}
+.cta-sm{background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;font-size:.85rem;padding:.5rem .95rem;border-radius:4px}
 
-    textarea#input{flex:1;border:0;resize:none;padding:14px 16px;font:13px/1.5 var(--mono);background:transparent;outline:none}
-    .footer-note{padding:10px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+/* hero */
+.strip{display:flex;justify-content:space-between;gap:1rem;padding:1.1rem 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:4rem;padding:2rem 0 3.5rem;align-items:center}
+.kicker{display:flex;align-items:center;gap:.6rem;color:var(--accent);margin-bottom:1.5rem}
+.kicker::before{content:"";width:.6rem;height:.6rem;background:var(--accent)}
+h1{font-weight:900;font-size:clamp(3.4rem,10vw,7.5rem);line-height:.95;letter-spacing:-.045em}
+h1 .dot{color:var(--accent)}
+.tagline{font-size:1.3rem;line-height:1.5;max-width:30rem;margin-top:2rem;font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:2rem}
+.btn{display:inline-block;font-weight:700;font-size:.95rem;padding:.8rem 1.3rem;border-radius:4px;text-decoration:none;background:var(--ink);color:var(--bg)}
+.btn.line{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.mail{font-family:var(--mono);font-size:.85rem;color:var(--muted);margin-left:.4rem}
 
-    .toolbar{display:flex;gap:8px;flex-wrap:wrap}
-    .btn{appearance:none;border:1px solid var(--border);background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-    .btn:hover{background:var(--hover)}
-    .btn.primary{border-color:transparent;background:var(--primary);color:#fff}
+.portrait{position:relative;margin:0 0 1.5rem 1.5rem}
+.portrait::before{content:"";position:absolute;top:-1.5rem;left:-1.5rem;width:45%;height:45%;background:var(--ink)}
+.portrait::after{content:"";position:absolute;right:-1.1rem;bottom:2.5rem;width:1.1rem;height:45%;background:var(--accent)}
+.photo{position:relative;z-index:1;aspect-ratio:4/5;background:linear-gradient(160deg,#2A3350,#0B0D12 70%);display:grid;place-items:center;color:#fff;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo span{font-weight:900;font-size:7rem;letter-spacing:-.05em;opacity:.9}
+.badge{position:absolute;z-index:2;right:0;bottom:-1.25rem;background:var(--bg);color:var(--ink);padding:.75rem 1rem;display:flex;align-items:baseline;gap:.6rem;border:1px solid var(--line)}
+.badge b{font-size:1.4rem;font-weight:800}
+.badge small{color:var(--muted);font-size:.78rem;line-height:1.3}
 
-    .viewer{position:relative;display:flex;flex-direction:column;min-height:0}
-    .controls{position:sticky;top:0;background:var(--card);z-index:5;border-bottom:1px solid var(--border)}
-    .controls-inner{display:flex;gap:8px;align-items:center;padding:10px 12px}
+/* stack ticker */
+.ticker{border-block:1px solid var(--line);overflow:hidden;background:var(--soft)}
+.track{display:flex;gap:2.5rem;width:max-content;padding:.9rem 0;animation:slide 40s linear infinite}
+.track span{font-family:var(--mono);font-size:.85rem;white-space:nowrap}
+@keyframes slide{to{transform:translateX(-50%)}}
 
-    .search{flex:1;display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:10px}
-    .search input{border:0;outline:none;flex:1;font-size:13px;background:transparent}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;padding:3.5rem 0}
+.stats b{display:block;font-weight:900;font-size:clamp(2.6rem,6vw,4.5rem);line-height:1;letter-spacing:-.04em}
+.stats span{display:block;margin-top:.6rem;color:var(--muted);font-size:.9rem;max-width:12rem;line-height:1.45}
 
-    /* ===== Tree UI ===== */
-    .tree{display:flex;flex-direction:column;min-height:0;overflow:auto}
-    .breadcrumb{position:sticky;top:48px;background:var(--card);z-index:4;border-bottom:1px dashed var(--line);padding:8px 12px;font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
-    .breadcrumb a{color:var(--primary);text-decoration:none;cursor:pointer}
-    .breadcrumb .sep{opacity:.5}
+/* sections */
+section{padding:4rem 0;border-top:1px solid var(--line)}
+.sec{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:2rem}
+.sec>.mono{padding-top:.7rem}
+h2{font-weight:800;font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.2;letter-spacing:-.025em;max-width:46rem}
+.about p{max-width:40rem;margin-top:1.4rem;color:var(--muted);font-size:1.05rem}
+.about p:first-of-type{margin-top:2rem}
 
-    .tree-wrap{padding:8px 10px 16px 6px}
+/* project cards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;margin-top:2.5rem}
+.card{background:var(--soft);padding:1.75rem;display:flex;flex-direction:column;gap:.9rem;border-top:4px solid var(--ink)}
+.card:nth-child(4n+1){border-top-color:var(--accent)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline}
+.card .metric{font-weight:900;font-size:2.1rem;letter-spacing:-.03em;line-height:1}
+.card h3{font-weight:700;font-size:1.2rem;line-height:1.35}
+.card p{color:var(--muted);font-size:.95rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;padding:0;margin-top:auto}
+.tags li{font-family:var(--mono);font-size:.72rem;padding:.15rem .5rem;background:var(--bg);border:1px solid var(--line)}
 
-    .tree ul{list-style:none;margin:0;padding:0 0 0 24px;position:relative}
-    .tree ul::before{content:"";position:absolute;left:10px;top:0;bottom:0;border-left:1px dashed var(--line)}
+/* other projects */
+.others{margin-top:2.5rem}
+.others ul{list-style:none;padding:0;margin-top:.6rem;border-top:1px solid var(--line)}
+.others li{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.8rem 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.others li span{color:var(--muted)}
 
-    .tree li{position:relative}
-    .tree li::before{content:"";position:absolute;left:10px;top:16px;width:16px;border-top:1px dashed var(--line)}
+/* timeline */
+.tl{list-style:none;padding:0;margin-top:2.5rem;border-left:2px solid var(--ink)}
+.tl li{position:relative;padding:0 0 2.25rem 2rem}
+.tl li::before{content:"";position:absolute;left:-.45rem;top:.55rem;width:.8rem;height:.8rem;background:var(--bg);border:2px solid var(--ink)}
+.tl li:first-child::before{background:var(--accent);border-color:var(--accent)}
+.tl h3{font-weight:700;font-size:1.15rem;margin-top:.2rem}
+.tl .co{color:var(--accent);font-weight:500;font-size:.95rem}
+.tl ul{margin-top:.6rem;padding-left:1.1rem;color:var(--muted);font-size:.95rem;max-width:40rem}
+.tl ul li{padding:0;margin:.15rem 0;border:0}
+.tl ul li::before{display:none}
 
-    .node{display:flex;align-items:flex-start;gap:8px;line-height:1.7;padding:3px 6px;border-radius:8px;position:relative}
-    .node:hover{background:var(--hover)}
-    .node.selected{outline:2px solid var(--primary);background:#fff}
+/* knowledge */
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:2rem}
+.chip{font:inherit;font-weight:500;font-size:.88rem;padding:.4rem .9rem;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.posts{list-style:none;padding:0;margin-top:1.5rem;max-width:48rem}
+.posts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1.5rem;padding:1.2rem 0;border-bottom:1px solid var(--line)}
+.posts li[hidden]{display:none}
+.posts h3{font-weight:700;font-size:1.05rem}
+.posts p{color:var(--muted);font-size:.92rem;margin-top:.2rem}
+.status{font-family:var(--mono);font-size:.72rem;color:var(--accent);white-space:nowrap;padding-top:.3rem}
 
-    .caret{width:20px;height:20px;border:1px solid var(--border);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;user-select:none;cursor:pointer;background:#fff;flex:0 0 20px;margin-top:2px}
-    .caret::before{content:"▶";transform-origin:center;transition:transform .16s ease}
-    .caret.open::before{transform:rotate(90deg)}
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:2rem;margin-top:2.5rem}
+.skills h3{font-size:.8rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-weight:500;margin-bottom:.5rem}
+.skills p{font-size:.95rem}
 
-    .ico{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:var(--icon);margin-top:3px}
-    .ico svg{width:16px;height:16px}
+/* contact */
+.contact{background:var(--ink);color:var(--bg);padding:4.5rem 0;border:0}
+.contact h2{color:var(--bg)}
+.contact p{margin-top:1.2rem;max-width:34rem;opacity:.8}
+.contact .btn{background:var(--accent);color:var(--accent-ink);margin-top:2rem}
+.contact .links{margin-top:1.5rem;font-family:var(--mono);font-size:.85rem;display:flex;gap:1.5rem;flex-wrap:wrap}
+footer{padding:1.5rem 0;color:var(--muted);font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 
-    .label{cursor:pointer;user-select:text;flex:1}
-    .key{font-weight:600}
-    .meta{font-size:11px;color:var(--muted);margin-left:6px}
-    .type{font-size:10px;background:var(--accent);border:1px solid #c7d2fe;border-radius:999px;padding:2px 6px;margin-left:8px}
-
-    .primitive{font-family:var(--mono);word-break:break-word}
-    .string{color:#065f46}
-    .number{color:#1d4ed8}
-    .boolean{color:#b45309}
-    .null{color:#6b7280}
-
-    .copy{margin-left:auto}
-    .copy .btn{padding:4px 8px}
-
-    .density{margin-left:4px}
-    .dense .node{padding:1px 4px}
-    .dense .caret{width:18px;height:18px}
-    .dense .ico svg{width:14px;height:14px}
-
-    /* Leaf: không hiển thị caret/icon, tạo khoảng đệm để căn hàng đẹp */
-    .node.leaf .caret, .node.leaf .ico{display:none}
-    .node.leaf .spacer{width:38px;flex:0 0 38px;height:1px}
-
-    mark{background:#fff3bf;border-radius:4px;padding:0 2px}
-
-    @media (max-width: 1024px){.app{grid-template-columns:1fr}}
-  </style>
+@media (max-width:56rem){
+  .hero{grid-template-columns:1fr;gap:3rem}
+  .portrait{max-width:24rem}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .sec{grid-template-columns:1fr;gap:.5rem}
+  .cards{grid-template-columns:1fr}
+  .nav ul{display:none}
+  .strip .mid{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{animation:none}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <section class="panel">
-      <header>
-        <h2>Input JSON</h2>
-        <div class="toolbar">
-          <button class="btn" id="btnSample">Dán mẫu</button>
-          <button class="btn" id="btnPretty">Định dạng</button>
-          <button class="btn" id="btnMinify">Nén</button>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><b>Q</b><span>quocleanh</span></a>
+    <ul>
+      <li><a href="#ve-toi">Về tôi</a></li>
+      <li><a href="#du-an">Dự án</a></li>
+      <li><a href="#hanh-trinh">Hành trình</a></li>
+      <li><a href="#kien-thuc">Kiến thức</a></li>
+      <li><a href="#nang-luc">Năng lực</a></li>
+    </ul>
+    <a class="cta-sm" href="#lien-he">Liên hệ</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="strip mono"><span>Profile</span><span class="mid">TP. Hồ Chí Minh</span><span>Làm phần mềm từ 2015</span></div>
+    <div class="hero">
+      <div>
+        <p class="kicker mono">Senior Software Engineer</p>
+        <h1>Lê Anh Quốc<span class="dot">.</span></h1>
+        <p class="tagline">Làm POS, thương mại điện tử và phần mềm nội bộ bằng Golang và .NET. Ứng dụng AI hỗ trợ doanh nghiệp.</p>
+        <div class="btns">
+          <a class="btn" href="#lien-he">Liên hệ với tôi</a>
+          <a class="btn line" href="#kien-thuc">Đọc bài chia sẻ</a>
+          <span class="mail">quoc.leanh.001@gmail.com</span>
         </div>
-      </header>
-      <textarea id="input" placeholder="Dán JSON vào đây hoặc gõ vào…"></textarea>
-      <div class="footer-note">Phím tắt: <strong>A</strong> mở tất cả, <strong>Z</strong> đóng tất cả, <strong>↑/↓</strong> chọn node, <strong>→/←</strong> mở/đóng node, <strong>F</strong> tìm kiếm. © 2025 Một sản phẩm lỏ được phát triển bởi <a style="text-decoration: none;" href="https://quocleanh.id.vn/" target="_blank"><b style="color: #e13530">Qắc Sunday</b></a>  </div>
+      </div>
+      <figure class="portrait" style="margin-block:0 1.5rem">
+        <div class="photo">
+          <img src="anh-quoc.jpg" alt="Chân dung Lê Anh Quốc" width="900" height="1207" style="object-position:center top">
+        </div>
+        <div class="badge"><b>10+</b><small>năm xây hệ thống<br>cho doanh nghiệp Việt</small></div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="track">
+      <span>Golang</span><span>Gin</span><span>GORM</span><span>Vue.js 3</span><span>ASP.NET MVC</span><span>Web API</span><span>PostgreSQL</span><span>SQL Server</span><span>MongoDB</span><span>Python</span><span>RAG</span><span>AI Vision</span>
+      <span>Golang</span><span>Gin</span><span>GORM</span><span>Vue.js 3</span><span>ASP.NET MVC</span><span>Web API</span><span>PostgreSQL</span><span>SQL Server</span><span>MongoDB</span><span>Python</span><span>RAG</span><span>AI Vision</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div><b>10+</b><span>năm xây phần mềm vận hành cho doanh nghiệp</span></div>
+      <div><b>5+</b><span>năm chuyên sâu thương mại điện tử và hệ thống nội bộ</span></div>
+      <div><b>4</b><span>doanh nghiệp lớn đã triển khai: Vietceramics, TGDĐ, FPT Retail, Kerry Express</span></div>
+      <div><b>2015</b><span>năm bắt đầu làm phần mềm</span></div>
+    </div>
+
+    <section id="ve-toi" class="about">
+      <div class="sec">
+        <p class="mono">01 / Về tôi</p>
+        <div>
+          <h2>Tôi biến yêu cầu nghiệp vụ thành hệ thống chạy được.</h2>
+          <p>Hơn 10 năm qua tôi đi qua nhiều bài toán: nhân sự và tuyển dụng ở FPT Retail và Thế Giới Di Động, website thương mại điện tử ở Topcom, hệ thống COD và hoàn trả chứng từ ở Kerry Express, rồi cổng nội bộ, báo giá và KPI ở Vietceramics.</p>
+          <p>Hiện tôi phụ trách mảng POS và E-commerce của nền tảng SaaS ECOR, viết bằng Golang và Vue.js 3, đồng thời làm các tính năng AI nội bộ tại Vietceramics. Tôi quen làm việc trực tiếp với Sales, Marketing và Operations, và thích hiện đại hóa hệ thống cũ theo từng bước thay vì viết lại từ đầu.</p>
+        </div>
+      </div>
     </section>
 
-    <section class="panel viewer">
-      <header class="controls">
-        <div class="controls-inner">
-          <div class="toolbar">
-            <button class="btn primary" id="btnCopy">Copy JSON</button>
-            <button class="btn" id="btnExpandAll">Mở tất cả</button>
-            <button class="btn" id="btnCollapseAll">Đóng tất cả</button>
-            <label class="btn" style="gap:6px">Mở tới cấp
-              <input id="level" type="number" min="1" value="2" style="width:56px;border:1px solid var(--border);border-radius:8px;padding:4px 6px"/>
-            </label>
-            <label class="btn density"><input id="toggleDense" type="checkbox"> Dạng cô đặc</label>
+    <section id="du-an">
+      <div class="sec">
+        <p class="mono">02 / Việc đã làm</p>
+        <div>
+          <h2>Những hệ thống tôi tự hào</h2>
+          <div class="cards">
+            <article class="card">
+              <div class="top"><span class="metric">7 phân hệ</span><span class="mono">ECOR SaaS</span></div>
+              <h3>Nền tảng SaaS đa dịch vụ trên một hệ dữ liệu</h3>
+              <p>POS, ECOM, WMS, TMS, CRM, HRM và Kế toán dùng chung dữ liệu cho bán lẻ, phân phối, TMĐT, vận tải và 3PL. Phân quyền theo vai trò cho từng chi nhánh, báo cáo doanh thu và tồn kho cho quản lý.</p>
+              <ul class="tags"><li>Golang</li><li>Gin</li><li>GORM</li><li>PostgreSQL</li><li>Vue 3</li><li>RBAC</li></ul>
+            </article>
+            <article class="card">
+              <div class="top"><span class="metric">4 + 4</span><span class="mono">ECOR Ecom</span></div>
+              <h3>Nối 4 sàn TMĐT và 4 đơn vị vận chuyển</h3>
+              <p>Shopee, TikTok Shop, Lazada, Tiki cùng Viettel Post, GHTK, GHN, J&amp;T Express. Đồng bộ đơn, tồn kho và đối soát; khuyến mãi dùng chung cho POS, web và sàn.</p>
+              <ul class="tags"><li>REST API</li><li>Đối soát</li><li>RBAC</li></ul>
+            </article>
+            <article class="card">
+              <div class="top"><span class="metric">Ảnh → SP</span><span class="mono">Vietceramics</span></div>
+              <h3>Tìm gạch bằng hình ảnh</h3>
+              <p>Chụp hoặc tải ảnh mẫu gạch, hệ thống trả về các sản phẩm tương tự trong danh mục.</p>
+              <ul class="tags"><li>AI Vision</li><li>Python</li><li>Golang</li></ul>
+            </article>
+            <article class="card">
+              <div class="top"><span class="metric">RAG</span><span class="mono">Vietceramics</span></div>
+              <h3>Chatbot nội bộ trả lời từ tài liệu công ty</h3>
+              <p>Hỏi về sản phẩm, chính sách, quy trình và nhận câu trả lời dựa trên kho tài liệu có sẵn.</p>
+              <ul class="tags"><li>RAG</li><li>MongoDB</li><li>Python</li></ul>
+            </article>
           </div>
-          <div class="search" title="Tìm theo key hoặc value (không phân biệt hoa thường)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="#6b7280" stroke-width="2" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="7" stroke="#6b7280" stroke-width="2"/></svg>
-            <input id="search" placeholder="Tìm kiếm… (Enter để next)"/>
-            <span class="status" id="searchStatus"></span>
+          <div class="others">
+            <h3 class="mono">Dự án khác</h3>
+            <ul>
+              <li><b>Viettien</b><span>Ecom, ERP và CRM</span></li>
+              <li><b>sunfit321.com</b><span>Website bán hàng theo mô hình affiliate</span></li>
+            </ul>
           </div>
         </div>
-      </header>
+      </div>
+    </section>
 
-      <div class="breadcrumb" id="breadcrumb" aria-label="Đường dẫn"></div>
-      <div id="stateBar" class="footer-note" style="border-top:0"></div>
+    <section id="hanh-trinh">
+      <div class="sec">
+        <p class="mono">03 / Hành trình</p>
+        <div>
+          <h2>Từ hệ thống nhân sự đến nền tảng SaaS</h2>
+          <ol class="tl">
+            <li><span class="mono">2026 – nay</span><h3>Senior Software Engineer, POS &amp; E-commerce</h3><p class="co">Nền tảng SaaS ECOR</p>
+              <ul><li>POS, ECOM, khuyến mãi đa kênh, phân quyền và báo cáo trên cùng một hệ dữ liệu.</li><li>Viết API và tài liệu tích hợp cho đối tác.</li></ul></li>
+            <li><span class="mono">2020 – nay</span><h3>Senior Software Developer</h3><p class="co">Vietceramics JSC</p>
+              <ul><li>Dẫn dắt hệ thống web dùng chung: cổng nội bộ, quản lý tài liệu, báo giá, KPI.</li><li>Làm tính năng AI nội bộ: tìm gạch bằng hình ảnh, chatbot RAG.</li></ul></li>
+            <li><span class="mono">6 tháng</span><h3>Project Manager</h3><p class="co">GOONMA</p>
+              <ul><li>Quản lý dự án GOONMA, nền tảng bot giao dịch tự động cho cả Web2 và Web3.</li><li>Người dùng tự động hóa giao dịch theo chiến lược bot cá nhân hoặc sao chép bot từ cộng đồng.</li></ul></li>
+            <li><span class="mono">2019 – 2020</span><h3>Software Developer</h3><p class="co">Kerry Express Việt Nam</p>
+              <ul><li>Dựng lại website doanh nghiệp, vận hành hệ thống COD và hoàn trả chứng từ.</li><li>Tích hợp hệ thống đối tác qua API.</li></ul></li>
+            <li><span class="mono">2017 – 2019</span><h3>Web Developer</h3><p class="co">Topcom International (topbaby.vn)</p>
+              <ul><li>Dẫn dắt website thương mại điện tử, làm landing page và khuyến mãi cùng Marketing.</li><li>Phát triển HRM, bảo trì CRM và ERP.</li></ul></li>
+            <li><span class="mono">2016 – 2017</span><h3>Web Developer</h3><p class="co">Thế Giới Di Động</p>
+              <ul><li>HRMS, công cụ quản trị nội bộ, ứng dụng mobile cho nhân viên, hệ thống hỗ trợ tuyển dụng.</li></ul></li>
+            <li><span class="mono">2015 – 2016</span><h3>Web Developer</h3><p class="co">FPT Retail</p>
+              <ul><li>Các module nhân sự, chấm công, tuyển dụng, nghỉ phép của hệ thống INSIDE, cùng phân quyền RBAC.</li></ul></li>
+          </ol>
+        </div>
+      </div>
+    </section>
 
-      <div class="tree" id="tree" role="tree" aria-label="JSON tree">
-        <div class="tree-wrap" id="treeWrap"></div>
+    <section id="kien-thuc">
+      <div class="sec">
+        <p class="mono">04 / Kiến thức</p>
+        <div>
+          <h2>Ghi lại cách tôi làm hệ thống bán lẻ và SaaS</h2>
+          <div class="filters" role="group" aria-label="Lọc theo chủ đề">
+            <button class="chip" type="button" data-tag="all" aria-pressed="true">Tất cả</button>
+            <button class="chip" type="button" data-tag="go" aria-pressed="false">Golang</button>
+            <button class="chip" type="button" data-tag="net" aria-pressed="false">.NET</button>
+            <button class="chip" type="button" data-tag="ai" aria-pressed="false">AI</button>
+            <button class="chip" type="button" data-tag="pos" aria-pressed="false">POS &amp; TMĐT</button>
+          </div>
+          <ul class="posts" id="posts">
+            <li data-tags="go pos"><div><h3>POS offline-first: đồng bộ đơn hàng khi có mạng lại</h3><p>Hàng đợi, xung đột tồn kho và cách tránh trùng đơn.</p></div><span class="status">Sắp viết</span></li>
+            <li data-tags="pos"><div><h3>Đối soát đơn hàng giữa POS và các sàn TMĐT</h3><p>Chuẩn hóa dữ liệu Shopee, TikTok Shop, Lazada, Tiki về một mô hình chung.</p></div><span class="status">Sắp viết</span></li>
+            <li data-tags="go"><div><h3>Cấu trúc dự án Go (Gin, GORM) cho hệ thống nhiều module</h3><p>Tách tầng, giữ GORM ra khỏi domain, chia file hợp lý.</p></div><span class="status">Sắp viết</span></li>
+            <li data-tags="net go"><div><h3>Hiện đại hóa hệ thống ASP.NET cũ từng bước sang Go</h3><p>Chuyển từng phần mà không dừng hệ thống đang chạy.</p></div><span class="status">Sắp viết</span></li>
+            <li data-tags="ai"><div><h3>Tìm sản phẩm bằng hình ảnh cho ngành gạch</h3><p>Từ ảnh chụp mẫu gạch đến danh sách sản phẩm tương tự.</p></div><span class="status">Sắp viết</span></li>
+            <li data-tags="ai"><div><h3>Chatbot RAG cho tài liệu nội bộ doanh nghiệp</h3><p>Chia tài liệu, truy xuất và kiểm soát câu trả lời sai.</p></div><span class="status">Sắp viết</span></li>
+            <li data-tags="net"><div><h3>Phân quyền RBAC theo chi nhánh trong ASP.NET</h3><p>Mô hình vai trò và phạm vi dữ liệu cho hệ thống nhân sự.</p></div><span class="status">Sắp viết</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="nang-luc">
+      <div class="sec">
+        <p class="mono">05 / Năng lực</p>
+        <div>
+          <h2>Công cụ và lĩnh vực tôi làm việc</h2>
+          <div class="skills">
+            <div><h3>Backend</h3><p>Golang (Gin, GORM), ASP.NET MVC, Web API, .NET Framework, Python, REST API, xác thực và phân quyền</p></div>
+            <div><h3>Frontend</h3><p>Vue.js 3, JavaScript, HTML5, CSS3, jQuery, Bootstrap, React Native (cơ bản)</p></div>
+            <div><h3>Cơ sở dữ liệu</h3><p>PostgreSQL, SQL Server, MongoDB</p></div>
+            <div><h3>AI</h3><p>AI Vision, RAG chatbot</p></div>
+            <div><h3>Nghiệp vụ</h3><p>POS bán lẻ, thương mại điện tử, tích hợp sàn và vận chuyển, khuyến mãi, đối soát COD, CRM, ERP, HRM, KPI</p></div>
+            <div><h3>Học vấn</h3><p>Aptech Computer Education, Phát triển phần mềm (2011–2013). HDSE và CPISM.</p></div>
+          </div>
+        </div>
       </div>
     </section>
   </div>
 
-  <script>
-    // ===== Helpers =====
-    const $ = (q,el=document)=>el.querySelector(q);
-    const $$ = (q,el=document)=>Array.from(el.querySelectorAll(q));
-    const input = $('#input');
-    const treeWrap = $('#treeWrap');
-    const stateBar = $('#stateBar');
-    const searchInput = $('#search');
-    const searchStatus = $('#searchStatus');
-    const breadcrumb = $('#breadcrumb');
+  <section id="lien-he" class="contact">
+    <div class="wrap">
+      <h2>Cần làm POS, thương mại điện tử hay ứng dụng AI hỗ trợ vận hành?</h2>
+      <p>Gửi email cho tôi, mô tả ngắn bài toán của bạn. Tôi sẽ trả lời sớm.</p>
+      <a class="btn" href="mailto:quoc.leanh.001@gmail.com">quoc.leanh.001@gmail.com</a>
+      <div class="links"><a href="https://linkedin.com/in/quoc-le-anh">linkedin.com/in/quoc-le-anh</a><a href="https://github.com/quocleanh">github.com/quocleanh</a></div>
+    </div>
+  </section>
+</main>
 
-    let currentJson = null;
-    let expandState = new Set(); // JSONPath mở
-    let selectedNode = null; // DOM .node
+<footer>
+  <div class="wrap"><span>© 2026 Lê Anh Quốc</span><span>Tân Bình, TP. Hồ Chí Minh</span></div>
+</footer>
 
-    const debounce = (fn, ms=250)=>{let t;return (...args)=>{clearTimeout(t);t=setTimeout(()=>fn.apply(this,args),ms)}};
-    function safeParse(text){ try{ const obj=JSON.parse(text); if (obj&&typeof obj==='object'&&typeof obj.data==='string'){ try{obj.data=JSON.parse(obj.data)}catch{}} return obj;}catch(e){return {__error:e.message}} }
-    const pretty = (o)=>JSON.stringify(o,null,2);
-    const minify = (o)=>JSON.stringify(o);
-    const typeOf = (v)=> v===null?'null':Array.isArray(v)?'array':typeof v;
-    function formatPrimitive(v){ const t=typeOf(v); const span=document.createElement('span'); span.className=`primitive ${t}`; span.textContent=t==='string'?`"${v}"`:String(v); return span; }
-    const escapeHtml = (s)=> String(s).replace(/[&<>\"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
-
-    // Tạo một hàng ghi chú khi node trống
-    function makeEmptyRow(msg='Không có dữ liệu'){
-      const li=document.createElement('li');
-      const row=document.createElement('div'); row.className='node leaf';
-      const spacer=document.createElement('span'); spacer.className='spacer'; row.appendChild(spacer);
-      const label=document.createElement('span'); label.className='label'; label.innerHTML=`<em>${msg}</em>`;
-      row.appendChild(label);
-      li.appendChild(row);
-      return li;
-    }
-    
-    // Helper function to get value by JSONPath
-    function getValueByPath(path) {
-      if (!currentJson) return null;
-      if (path === '$') return currentJson;
-      
-      const segments = path.replace(/^\$/, '').match(/\[[0-9]+\]|\.[^\.\[]+/g) || [];
-      let value = currentJson;
-      
-      for (const segment of segments) {
-        if (segment.startsWith('[')) {
-          // Array index
-          const index = parseInt(segment.slice(1, -1));
-          value = value[index];
-        } else {
-          // Object property
-          const key = segment.slice(1);
-          value = value[key];
-        }
-        if (value === undefined) return null;
-      }
-      
-      return value;
-    }
-
-    // SVG icons
-    const icoFolder = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h6l2 2h10v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>';
-    const icoArray = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="6" height="14" rx="2"/><rect x="14" y="5" width="6" height="14" rx="2"/></svg>';
-
-    // ===== Tree Rendering =====
-    function renderTree(container, obj){
-      treeWrap.innerHTML = '';
-      if(obj && obj.__error){
-        treeWrap.innerHTML = `<div style="color:#dc2626;padding:8px 10px">Invalid JSON: ${obj.__error}</div>`;
-        stateBar.textContent = '';
-        breadcrumb.textContent = '';
-        return;
-      }
-      const ul = document.createElement('ul'); ul.setAttribute('role','group'); treeWrap.appendChild(ul);
-      Object.keys(obj).forEach(k=> ul.appendChild(makeNode(k, obj[k], `$.${k}`)) );
-      updateModelState(obj);
-      updateBreadcrumb('$');
-    }
-
-    function makeNode(key, value, path){
-      const li = document.createElement('li');
-      const t = typeOf(value);
-      const isContainer = (t==='object' || t==='array');
-
-      const row = document.createElement('div');
-      row.className = 'node' + (isContainer?'':' leaf');
-      row.dataset.path = path; row.dataset.type = t;
-
-      if (isContainer){
-        // Caret
-        const caret = document.createElement('span'); caret.className='caret'; caret.title='Mở/đóng';
-        // Icon
-        const ico = document.createElement('span'); ico.className='ico'; ico.innerHTML = (t==='array'?icoArray:icoFolder);
-        row.appendChild(caret);
-        row.appendChild(ico);
-      } else {
-        // Spacer để căn hàng đẹp, không hiển thị icon
-        const spacer = document.createElement('span'); spacer.className='spacer'; row.appendChild(spacer);
-      }
-
-      // Label
-      const label = document.createElement('span'); label.className='label';
-      const len = t==='array' ? value.length : (t==='object'? Object.keys(value).length : 0);
-      const meta = isContainer ? `${t==='array'?'[ ]':'{ }'} • ${len} mục${len===0?' (trống)':''}` : '';
-      label.innerHTML = `<span class="key">${escapeHtml(key)}</span>${isContainer?`<span class="meta">: ${meta}</span>`:''}<span class="type">${t}</span>${!isContainer?` : ${formatPrimitive(value).outerHTML}`:''}`;
-
-      // Copy buttons
-      const copy = document.createElement('span'); copy.className='copy';
-      const btn1 = document.createElement('button'); btn1.className='btn'; btn1.textContent='Copy path';
-      btn1.addEventListener('click',(e)=>{e.stopPropagation(); navigator.clipboard.writeText(path)});
-      copy.appendChild(btn1);
-      if(!isContainer){
-        const btn2 = document.createElement('button'); btn2.className='btn'; btn2.textContent='Copy';
-        btn2.addEventListener('click',(e)=>{e.stopPropagation(); navigator.clipboard.writeText(String(value))});
-        copy.appendChild(btn2);
-      }
-
-      row.appendChild(label); row.appendChild(copy);
-      li.appendChild(row);
-
-      if (isContainer){
-        const children = document.createElement('ul'); children.hidden = !expandState.has(path);
-        if(!children.hidden) row.querySelector('.caret').classList.add('open');
-        let injected = false;
-        function inject(){
-          if(injected) return; injected=true;
-          if(t==='array'){
-            if(value.length===0){ children.appendChild(makeEmptyRow()); }
-            else{ value.forEach((v,i)=> children.appendChild(makeNode(String(i), v, `${path}[${i}]`))); }
-          } else {
-            const keys=Object.keys(value);
-            if(keys.length===0){ children.appendChild(makeEmptyRow()); }
-            else{ keys.forEach(k=> children.appendChild(makeNode(k, value[k], `${path}.${k}`))); }
-          }
-        }
-        let isToggling = false;
-        function toggle(){ 
-          if (isToggling) return; // Chặn click nhanh liên tiếp
-          isToggling = true;
-          const willOpen = children.hidden;
-
-          function smoothToggle(listEl, open){
-            if (open){
-              inject();
-              // Chuẩn bị mở
-              listEl.hidden = false;
-              listEl.style.overflow = 'hidden';
-              listEl.style.height = '0px';
-              // Force reflow
-              listEl.getBoundingClientRect();
-              const target = listEl.scrollHeight;
-              listEl.style.transition = 'height 180ms ease';
-              listEl.style.height = target + 'px';
-              const done = ()=>{
-                listEl.style.transition = '';
-                listEl.style.height = '';
-                listEl.style.overflow = '';
-                listEl.removeEventListener('transitionend', done);
-                isToggling = false;
-              };
-              listEl.addEventListener('transitionend', done);
-            } else {
-              // Chuẩn bị đóng
-              const start = listEl.scrollHeight;
-              listEl.style.overflow = 'hidden';
-              listEl.style.height = start + 'px';
-              // Force reflow
-              listEl.getBoundingClientRect();
-              listEl.style.transition = 'height 180ms ease';
-              listEl.style.height = '0px';
-              const done = ()=>{
-                listEl.hidden = true;
-                listEl.style.transition = '';
-                listEl.style.height = '';
-                listEl.style.overflow = '';
-                listEl.removeEventListener('transitionend', done);
-                isToggling = false;
-              };
-              listEl.addEventListener('transitionend', done);
-            }
-          }
-
-          if (willOpen){
-            row.querySelector('.caret').classList.add('open'); 
-            expandState.add(path);
-            smoothToggle(children, true);
-          } else {
-            row.querySelector('.caret').classList.remove('open'); 
-            expandState.delete(path);
-            smoothToggle(children, false);
-          }
-        }
-        
-        row.querySelector('.caret').addEventListener('click',(e)=>{
-          e.stopPropagation(); 
-          e.preventDefault();
-          toggle(); 
-          selectRow(row);
-        });
-        
-        row.addEventListener('dblclick',(e)=>{ 
-          if(e.target.closest('.copy')) return; 
-          toggle(); 
-          selectRow(row); 
-        });
-        
-        label.addEventListener('click',(e)=>{
-          e.stopPropagation(); 
-          toggle(); 
-          selectRow(row);
-        });
-        li.appendChild(children);
-      } else {
-        label.addEventListener('click',()=>selectRow(row));
-      }
-
-      // Make row focusable & selectable
-      row.tabIndex = 0;
-      row.addEventListener('focus', ()=> selectRow(row));
-
-      return li;
-    }
-
-    // ===== Selection, Breadcrumb & Keyboard =====
-    function selectRow(row){ if(selectedNode) selectedNode.classList.remove('selected'); selectedNode=row; row.classList.add('selected'); updateBreadcrumb(row.dataset.path); }
-
-    function updateBreadcrumb(path){
-      const parts = [];
-      let p = path || '$';
-      const regex = /\$|\.[^\.\[]+|\[[0-9]+\]/g; const segs = p.match(regex)||['$'];
-      let acc = '';
-      segs.forEach((s,i)=>{ acc += (i===0? s : s); const full = acc; parts.push(`<a data-path="${full}">${s}</a>`); });
-      breadcrumb.innerHTML = parts.join('<span class="sep"> › </span>');
-      $$('a', breadcrumb).forEach(a=> a.addEventListener('click',()=> jumpToPath(a.dataset.path)) );
-    }
-
-    function jumpToPath(path){
-      const ancestors = [];
-      let cur = path; while(cur && cur !== '$'){ ancestors.push(cur); cur = cur.replace(/(\.[^\.\[]+|\[[0-9]+\])$/,'') || '$'; }
-      ancestors.reverse(); ancestors.forEach(p=> expandState.add(p));
-      renderTree(treeWrap, currentJson);
-      const row = $(`.node[data-path="${CSS.escape(path)}"]`, treeWrap);
-      if(row){ row.scrollIntoView({block:'center'}); selectRow(row); }
-    }
-
-    function keyboardNav(e){ 
-      if(!selectedNode) return; 
-      const row = selectedNode; 
-      const li = row.parentElement; 
-      
-      if(e.key==='ArrowDown'){ 
-        e.preventDefault(); 
-        const next = nextRow(li); 
-        if(next) { 
-          next.querySelector('.node').focus(); 
-        } 
-      }
-      else if(e.key==='ArrowUp'){ 
-        e.preventDefault(); 
-        const prev = prevRow(li); 
-        if(prev){ 
-          prev.querySelector('.node').focus(); 
-        } 
-      }
-      else if(e.key==='ArrowRight'){ 
-        e.preventDefault();
-        const t=row.dataset.type; 
-        if(t==='object'||t==='array'){ 
-          const children=li.querySelector('ul'); 
-          if(children && children.hidden){ 
-            // Dùng cùng toggle như khi click caret để đảm bảo animation và state đồng bộ
-            const caret = row.querySelector('.caret');
-            if (caret) caret.click();
-          } else { 
-            const firstChild = children?.querySelector('.node'); 
-            if(firstChild){ 
-              firstChild.focus(); 
-            } 
-          } 
-        } 
-      }
-      else if(e.key==='ArrowLeft'){ 
-        e.preventDefault();
-        const children=li.querySelector('ul'); 
-        if(children && !children.hidden){ 
-          // Dùng cùng toggle như khi click caret để đảm bảo animation và state đồng bộ
-          const caret = row.querySelector('.caret');
-          if (caret) caret.click();
-        } else { 
-          const parentLi = li.parentElement.closest('li'); 
-          if(parentLi){ 
-            parentLi.querySelector('.node').focus(); 
-          } 
-        } 
-      }
-    }
-
-    function nextRow(li){
-      if(li.querySelector('ul') && !li.querySelector('ul').hidden){ const first = li.querySelector('ul > li'); if(first) return first; }
-      let n = li.nextElementSibling; if(n) return n; let parent = li.parentElement.closest('li'); while(parent){ if(parent.nextElementSibling) return parent.nextElementSibling; parent = parent.parentElement.closest('li'); } return null;
-    }
-    function prevRow(li){ let p = li.previousElementSibling; if(!p){ return li.parentElement.closest('li'); } while(p.querySelector('ul') && !p.querySelector('ul').hidden){ const last = Array.from(p.querySelectorAll(':scope > ul > li')).pop(); if(!last) break; p = last; } return p; }
-
-    document.addEventListener('keydown', (e)=>{
-      if(['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
-      if(e.key.toLowerCase()==='a'){ expandCollapseAll(true); }
-      if(e.key.toLowerCase()==='z'){ expandState=new Set(); renderTree(treeWrap, currentJson); }
-      if(['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)){ keyboardNav(e); }
-      if(e.key.toLowerCase()==='f'){ searchInput.focus(); }
+<script>
+(function(){
+  var chips=document.querySelectorAll('.chip'),items=document.querySelectorAll('#posts li');
+  chips.forEach(function(c){
+    c.addEventListener('click',function(){
+      var t=c.getAttribute('data-tag');
+      chips.forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false')});
+      items.forEach(function(li){
+        li.hidden=!(t==='all'||li.getAttribute('data-tags').split(' ').indexOf(t)>-1);
+      });
     });
-
-    // ===== Status & Controls =====
-    function updateModelState(obj){
-      let msg = '';
-      const st = obj && obj.custom_param && obj.custom_param.ModelState;
-      if (st){
-        const map = { '1':'Thêm','2':'Sửa','3':'Xóa','7':'Ghi sổ','8':'Bỏ ghi sổ' };
-        msg = `Trạng thái: <strong>${map[st]||'Không xác định'}</strong> (ModelState = ${st})`;
-      } else { msg = 'Không có ModelState trong custom_param'; }
-      stateBar.innerHTML = msg;
-    }
-
-    function expandCollapseAll(expand=true){ if(!currentJson) return; expandState = new Set(); if(expand){ walk(currentJson,'$',1,(p)=>expandState.add(p)); } renderTree(treeWrap, currentJson); }
-    function openToLevel(n){ expandState=new Set(); walk(currentJson,'$',0,(p,l,v)=>{ if(l<=n && typeof v==='object' && v!==null) expandState.add(p); }); renderTree(treeWrap, currentJson); }
-    function walk(v, path, level, visit){ if(typeof v==='object' && v!==null){ visit(path, level, v); if(Array.isArray(v)){ v.forEach((it,i)=>walk(it, `${path}[${i}]`, level+1, visit)); } else { Object.keys(v).forEach(k=>walk(v[k], `${path}.${k}`, level+1, visit)); } } }
-
-    // Search
-    let searchHits = []; let hitIndex = -1;
-    function doSearch(q){ q=(q||'').trim().toLowerCase(); $$('mark', treeWrap).forEach(m=>{const t=m.textContent; m.replaceWith(document.createTextNode(t));}); searchStatus.textContent=''; searchHits=[]; hitIndex=-1; if(!q) return;
-      const matchPaths=[];
-      function collect(v, p){ if(typeof v==='object' && v!==null){ if(Array.isArray(v)) v.forEach((it,i)=>collect(it, `${p}[${i}]`)); else Object.entries(v).forEach(([k,val])=>{ if(String(k).toLowerCase().includes(q)) matchPaths.push(p); if(typeof val!=='object'||val===null){ if(String(val).toLowerCase().includes(q)) matchPaths.push(p); } collect(val, `${p}.${k}`); }); } }
-      collect(currentJson,'$'); matchPaths.forEach(p=>expandState.add(p)); renderTree(treeWrap, currentJson);
-      // highlight
-      const walker=document.createTreeWalker(treeWrap, NodeFilter.SHOW_TEXT, null); const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
-      while(walker.nextNode()){ const node=walker.currentNode; if(!node.nodeValue.trim()) continue; if(re.test(node.nodeValue)){ const span=document.createElement('span'); span.innerHTML=node.nodeValue.replace(re,m=>`<mark>${m}</mark>`); node.parentNode.replaceChild(span,node); } }
-      searchHits = $$('.node mark', treeWrap).map(m=>m.closest('.node'));
-      if(searchHits.length){ hitIndex=0; focusHit(); }
-      searchStatus.textContent = searchHits.length? `${searchHits.length} kết quả` : '0 kết quả'; }
-    function focusHit(){ if(hitIndex<0||!searchHits.length) return; const el=searchHits[hitIndex]; el.scrollIntoView({block:'center'}); el.style.outline='2px solid var(--primary)'; setTimeout(()=>{el.style.outline='none'},600); }
-
-    // Wire up buttons
-    $('#btnCopy').addEventListener('click', ()=>{ if(!currentJson) return; navigator.clipboard.writeText(pretty(currentJson)); });
-    $('#btnExpandAll').addEventListener('click', ()=> expandCollapseAll(true));
-    $('#btnCollapseAll').addEventListener('click', ()=> {expandState=new Set(); renderTree(treeWrap, currentJson)});
-    $('#level').addEventListener('change', (e)=> openToLevel(parseInt(e.target.value||2,10)));
-    $('#toggleDense').addEventListener('change',(e)=>{ document.querySelector('.tree').classList.toggle('dense', e.target.checked); });
-
-    $('#btnPretty').addEventListener('click', ()=>{ const o=safeParse(input.value); if(!o.__error){ input.value=pretty(o); parseInput(); }});
-    $('#btnMinify').addEventListener('click', ()=>{ const o=safeParse(input.value); if(!o.__error){ input.value=minify(o); parseInput(); }});
-    $('#btnSample').addEventListener('click', ()=>{ const sample={ success:true, custom_param:{ ModelState:"2", RequestId:"abc-123" }, data:{ order:{ id:101, code:"SO-000101", created:"2025-08-11", total:123456.78, items:[ {sku:"A1", qty:1, price:45678}, {sku:"B2", qty:2, price:38900} ], customer:{ id:9, name:"Nguyen Van A", phones:["0901...","0283..."], address:{ city:"HCMC", ward:"P.5" } } } } }; input.value = pretty(sample); parseInput(); });
-
-    input.addEventListener('input', debounce(parseInput, 250));
-    function parseInput(){
-      const obj = safeParse(input.value);
-      expandState = new Set();
-      selectedNode = null;
-      searchHits = [];
-      hitIndex = -1;
-      searchInput.value = '';
-      searchStatus.textContent = '';
-      if (obj.__error){
-        currentJson = null;
-        renderTree(treeWrap, obj);
-        return;
-      }
-      currentJson = obj;
-      renderTree(treeWrap, currentJson);
-    }
-
-    // Search
-    searchInput.addEventListener('input', debounce(()=>doSearch(searchInput.value), 200));
-    searchInput.addEventListener('keydown', (e)=>{ if (e.key==='Enter' && searchHits.length){ e.preventDefault(); hitIndex=(hitIndex+1)%searchHits.length; focusHit(); } });
-
-    // Init
-    stateBar.textContent = 'Chưa có JSON';
-  </script>
+  });
+})();
+</script>
 </body>
 </html>
-
-
-
