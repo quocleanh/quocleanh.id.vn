@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đối soát đơn hàng giữa POS và các sàn TMĐT</title>
+<meta name="description" content="Kinh nghiệm thiết kế bộ tích hợp POS và Shopee: theo dõi từng đơn từ lúc đặt đến khi tiền vào ví, và để hệ thống tự báo những chỗ bất thường.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: một cột đọc hẹp có mục lục bên trái; hình minh họa SVG rộng hơn cột chữ. */
+:root{
+  --bg:#FFFFFF;--ink:#0B0D12;--muted:#5A6070;--line:#E3E5EB;--soft:#F3F5F9;
+  --accent:#1B4DFF;--accent-ink:#FFFFFF;--warn:#B45309;--ok:#0F7B4F;
+  --font:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0A0C10;--ink:#F2F4F8;--muted:#9AA2B3;--line:#232834;--soft:#12151C;--accent:#5C82FF;--accent-ink:#0A0C10;--warn:#F5A524;--ok:#4ADE80;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0A0C10;--ink:#F2F4F8;--muted:#9AA2B3;--line:#232834;--soft:#12151C;--accent:#5C82FF;--accent-ink:#0A0C10;--warn:#F5A524;--ok:#4ADE80;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.0625rem;line-height:1.8}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p,ul,ol,figure{margin:0}
+h1,h2,h3{text-wrap:balance}
+.wrap{max-width:76rem;margin:0 auto;padding:0 1.25rem}
+.mono{font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.nav{border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:3.75rem;gap:1rem}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:800;text-decoration:none;color:var(--ink)}
+.logo b{display:grid;place-items:center;width:1.7rem;height:1.7rem;background:var(--ink);color:var(--bg);border-radius:4px;font-size:.85rem}
+.back{font-weight:500;font-size:.9rem;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--ink)}
+
+.head{padding:3.5rem 0 2rem;max-width:50rem}
+.head .tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.pill{font-family:var(--mono);font-size:.72rem;padding:.15rem .55rem;border:1px solid var(--line);color:var(--muted)}
+.pill.acc{border-color:var(--accent);color:var(--accent)}
+h1{font-weight:900;font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.12;letter-spacing:-.03em}
+.dek{margin-top:1.25rem;font-size:1.2rem;line-height:1.6;color:var(--muted);font-weight:500}
+.byline{margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.byline b{color:var(--ink)}
+
+.layout{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:3rem;padding:1.5rem 0 4rem}
+.toc{position:sticky;top:1.5rem;align-self:start;font-size:.9rem;line-height:1.5}
+.toc ol{list-style:none;padding:0;margin-top:.75rem;border-left:2px solid var(--line)}
+.toc li a{display:block;padding:.35rem 0 .35rem 1rem;color:var(--muted);text-decoration:none}
+.toc li a:hover{color:var(--ink)}
+article{min-width:0;max-width:46rem}
+article>*+*{margin-top:1.25rem}
+article h2{font-weight:800;font-size:1.65rem;line-height:1.25;letter-spacing:-.02em;margin-top:3rem;scroll-margin-top:1rem}
+article h3{font-weight:700;font-size:1.15rem;margin-top:1.75rem}
+article ul,article ol{padding-left:1.3rem}
+article li+li{margin-top:.5rem}
+.callout{background:var(--soft);border-left:4px solid var(--accent);padding:1rem 1.25rem;font-size:.98rem}
+.callout.warn{border-left-color:var(--warn)}
+.callout b{display:block;margin-bottom:.2rem}
+.summary{border:1.5px solid var(--ink);padding:1.25rem 1.5rem}
+.summary b{display:block;margin-bottom:.4rem}
+
+figure.fig{margin-top:2rem;background:var(--soft);padding:1rem 1rem .75rem;margin-inline:-1rem}
+figure.fig svg{display:block;width:100%;height:auto}
+figcaption{margin-top:.6rem;font-size:.85rem;color:var(--muted);line-height:1.5}
+figcaption b{color:var(--ink)}
+
+.foot{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--muted);font-size:.9rem}
+
+/* SVG theme classes */
+.s-box{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.s-soft{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.s-acc{fill:var(--accent);stroke:var(--accent)}
+.s-warn{fill:var(--bg);stroke:var(--warn);stroke-width:2}
+.s-line{stroke:var(--ink);stroke-width:1.5;fill:none}
+.t{font-family:var(--font);font-size:14px;fill:var(--ink)}
+.t-b{font-family:var(--font);font-size:14px;font-weight:700;fill:var(--ink)}
+.t-s{font-family:var(--font);font-size:12px;fill:var(--muted)}
+.t-w{font-family:var(--font);font-size:14px;font-weight:700;fill:var(--accent-ink)}
+.t-warn{font-family:var(--font);font-size:13px;font-weight:700;fill:var(--warn)}
+.t-num{font-family:var(--mono);font-size:12px;font-weight:500;fill:var(--accent)}
+.m-fill{fill:var(--ink)}
+.bar-total{fill:var(--ink)}
+.bar-cut{fill:var(--warn)}
+.bar-net{fill:var(--accent)}
+
+@media (max-width:60rem){
+  .layout{grid-template-columns:1fr;gap:1rem}
+  .toc{position:static}
+  figure.fig{margin-inline:-1.25rem;padding-inline:.5rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="../"><b>Q</b><span>quocleanh</span></a>
+    <a class="back" href="../#kien-thuc">Quay lại danh sách bài viết</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <div class="tags"><span class="pill acc">POS &amp; TMĐT</span><span class="pill">Shopee</span><span class="pill">Đối soát</span></div>
+    <h1>Đối soát đơn hàng giữa POS và các sàn TMĐT</h1>
+    <p class="dek">Kinh nghiệm thiết kế bộ tích hợp POS và Shopee: theo dõi từng đơn từ lúc đặt đến khi tiền vào ví, và để hệ thống tự báo những chỗ bất thường.</p>
+    <div class="byline"><span><b>Lê Anh Quốc</b></span><span>Khoảng 6 phút đọc</span></div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Mục lục">
+      <span class="mono">Mục lục</span>
+      <ol>
+        <li><a href="#vi-sao">Vì sao đối soát cuối tháng là quá muộn</a></li>
+        <li><a href="#vong-doi">Đi theo vòng đời của đơn</a></li>
+        <li><a href="#can-bang">Tách từng khoản tiền, kiểm tra cân bằng</a></li>
+        <li><a href="#ngoai-le">Sáu loại ngoại lệ</a></li>
+        <li><a href="#tinh-huong">Các tình huống và cách xử lý</a></li>
+        <li><a href="#nguyen-tac">Checklist nhỏ nhưng nên làm sớm</a></li>
+      </ol>
+    </nav>
+
+    <article>
+      <div class="summary">
+        <b>Tóm tắt</b>
+        Đối soát tốt không phải là so hai con số tổng vào cuối tháng. Đó là theo dõi từng đơn qua từng bước, tách từng khoản tiền, và để hệ thống tự đưa những đơn bất thường vào một danh sách có người chịu trách nhiệm xử lý.
+      </div>
+
+      <h2 id="vi-sao">1. Vì sao đối soát cuối tháng là quá muộn</h2>
+      <p>Khi lượng đơn còn ít, việc làm tay vẫn xoay xở được: nhập đơn Shopee vào POS, sửa tồn trên Seller Center, tải file Income về dò từng khoản phí. Nhưng mỗi đơn kéo theo khoảng sáu việc thủ công, từ nhập phiếu bán, chỉnh tồn, chọn kho xuất, bóc tách phí, theo dõi ví cho đến ghi nhận hàng hoàn. Với ví dụ 300 đơn mỗi ngày, đó là khoảng 1.800 thao tác, chưa tính hoàn trả và điều chỉnh phí.</p>
+      <p>Lượng việc tăng theo số đơn, còn sai sót tăng nhanh hơn. Và sai sót luôn rơi vào ba chỗ đau nhất:</p>
+      <ul>
+        <li><b>Hàng:</b> tồn trên sàn cập nhật chậm hơn thực tế, bán vượt tồn, phải hủy đơn và có thể bị phạt điểm shop.</li>
+        <li><b>Tiền:</b> không ai biết sàn đang giữ bao nhiêu tiền của các đơn đã giao nhưng chưa giải ngân.</li>
+        <li><b>Hoàn trả:</b> sàn đã hoàn tiền cho khách nhưng hàng không về, và chỉ phát hiện khi kiểm kê.</li>
+      </ul>
+      <p>Đối soát làm tay chỉ kịp làm theo tháng, tức là phát hiện lệch khi đã quá muộn để truy về từng mã đơn. Cách tôi tiếp cận khác: không chờ cuối kỳ, mà để hệ thống kiểm tra liên tục trên từng đơn.</p>
+
+      <h2 id="vong-doi">2. Đi theo vòng đời của đơn</h2>
+      <p>Mỗi bước của đơn tương ứng với một việc cụ thể phải xảy ra trên POS. Gắn đúng việc vào đúng bước là nền móng của mọi thứ phía sau.</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 760 290" role="img" aria-label="Năm bước vòng đời đơn: đặt hàng giữ hàng, bàn giao trừ tồn, giao xong ghi doanh thu, giải ngân tách khoản, ví số dư và lệnh rút; sai lệch ở mọi bước vào danh sách ngoại lệ">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="m-fill"/></marker></defs>
+          <rect class="s-soft" x="10" y="15" width="128" height="38" rx="4"/><text class="t-b" x="74" y="39" text-anchor="middle">1 · Đặt hàng</text>
+          <rect class="s-soft" x="165" y="15" width="128" height="38" rx="4"/><text class="t-b" x="229" y="39" text-anchor="middle">2 · Bàn giao</text>
+          <rect class="s-soft" x="320" y="15" width="128" height="38" rx="4"/><text class="t-b" x="384" y="39" text-anchor="middle">3 · Giao xong</text>
+          <rect class="s-soft" x="475" y="15" width="128" height="38" rx="4"/><text class="t-b" x="539" y="39" text-anchor="middle">4 · Giải ngân</text>
+          <rect class="s-soft" x="630" y="15" width="120" height="38" rx="4"/><text class="t-b" x="690" y="39" text-anchor="middle">5 · Ví sàn</text>
+          <rect class="s-acc" x="10" y="68" width="128" height="44" rx="4"/><text class="t-w" x="74" y="95" text-anchor="middle">Giữ hàng</text>
+          <rect class="s-acc" x="165" y="68" width="128" height="44" rx="4"/><text class="t-w" x="229" y="95" text-anchor="middle">Trừ tồn</text>
+          <rect class="s-acc" x="320" y="68" width="128" height="44" rx="4"/><text class="t-w" x="384" y="95" text-anchor="middle">Ghi doanh thu</text>
+          <rect class="s-acc" x="475" y="68" width="128" height="44" rx="4"/><text class="t-w" x="539" y="95" text-anchor="middle">Tách từng khoản</text>
+          <rect class="s-acc" x="630" y="68" width="120" height="44" rx="4"/><text class="t-w" x="690" y="95" text-anchor="middle">Số dư, lệnh rút</text>
+          <path class="s-line" d="M138 90 L163 90" marker-end="url(#a1)"/><path class="s-line" d="M293 90 L318 90" marker-end="url(#a1)"/><path class="s-line" d="M448 90 L473 90" marker-end="url(#a1)"/><path class="s-line" d="M603 90 L628 90" marker-end="url(#a1)"/>
+          <text class="t-s" x="74" y="140" text-anchor="middle">giảm tồn khả dụng</text><text class="t-s" x="74" y="157" text-anchor="middle">kể cả đơn chưa</text><text class="t-s" x="74" y="174" text-anchor="middle">thanh toán</text>
+          <text class="t-s" x="229" y="140" text-anchor="middle">trừ tồn thực tế,</text><text class="t-s" x="229" y="157" text-anchor="middle">cập nhật mã vận</text><text class="t-s" x="229" y="174" text-anchor="middle">đơn và trạng thái</text>
+          <text class="t-s" x="384" y="140" text-anchor="middle">doanh thu gộp bằng</text><text class="t-s" x="384" y="157" text-anchor="middle">số của sàn, lưu đủ</text><text class="t-s" x="384" y="174" text-anchor="middle">các mốc thời gian</text>
+          <text class="t-s" x="539" y="140" text-anchor="middle">phí sàn, voucher,</text><text class="t-s" x="539" y="157" text-anchor="middle">thuế; lệch quá</text><text class="t-s" x="539" y="174" text-anchor="middle">ngưỡng thì báo</text>
+          <text class="t-s" x="690" y="140" text-anchor="middle">số dư đầu và cuối</text><text class="t-s" x="690" y="157" text-anchor="middle">kỳ, lệnh rút đã</text><text class="t-s" x="690" y="174" text-anchor="middle">tạo và đang chuyển</text>
+          <rect class="s-warn" x="10" y="208" width="740" height="62" rx="4"/>
+          <text class="t-warn" x="380" y="234" text-anchor="middle">Sai lệch ở bất kỳ bước nào tự vào danh sách ngoại lệ</text>
+          <text class="t-s" x="380" y="254" text-anchor="middle">mỗi ngoại lệ có số tiền, mã đơn, số ngày tồn đọng và người xử lý</text>
+        </svg>
+        <figcaption><b>Hình 1.</b> Năm bước từ lúc đặt đến khi tiền vào ví. Mỗi bước có một việc cụ thể trên POS.</figcaption>
+      </figure>
+
+      <p>Có hai điểm dễ nhầm. Thứ nhất, <b>giữ hàng</b> và <b>trừ tồn</b> là hai việc khác nhau. Giữ hàng xảy ra ngay khi có đơn, để tồn khả dụng giảm kịp với tốc độ bán. Trừ tồn thực tế chỉ xảy ra khi bàn giao cho đơn vị vận chuyển. Thứ hai, <b>doanh thu</b> chỉ ghi khi giao thành công, không phải lúc đặt hàng, vì đơn còn có thể hủy hoặc hoàn.</p>
+
+      <div class="callout">
+        <b>Tách "chờ" khỏi "lỗi"</b>
+        Tiền không về cùng lúc với trạng thái "đã giao". Đơn giao xong mà chưa có tiền chỉ nên bị coi là lỗi sau một hạn chờ. Hạn này lấy từ cấu hình, không ghi cứng, vì chính sách giải ngân của sàn có thể đổi.
+      </div>
+
+      <h2 id="can-bang">3. Tách từng khoản tiền, kiểm tra cân bằng</h2>
+      <p>Số tiền khách trả không phải số tiền bạn nhận. Giữa hai con số là một chuỗi khoản trừ: voucher người bán chịu, hoa hồng, phí thanh toán, phí vận chuyển, thuế khấu trừ. Hình dưới là một đơn minh họa với số liệu giả định.</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 760 320" role="img" aria-label="Biểu đồ thác nước từ tổng tiền hàng 500.000 đồng trừ các khoản để ra thực nhận 403.000 đồng">
+          <text class="t-b" x="10" y="48">Tổng tiền hàng</text>
+          <rect class="bar-total" x="190" y="30" width="400" height="26" rx="2"/><text class="t" x="620" y="49">500.000 đ</text>
+          <text class="t" x="10" y="96">Voucher shop chịu</text>
+          <rect class="bar-cut" x="566" y="78" width="24" height="26" rx="2"/><text class="t" x="620" y="97">−30.000 đ</text>
+          <text class="t" x="10" y="144">Hoa hồng</text>
+          <rect class="bar-cut" x="534" y="126" width="32" height="26" rx="2"/><text class="t" x="620" y="145">−40.000 đ</text>
+          <text class="t" x="10" y="192">Phí thanh toán</text>
+          <rect class="bar-cut" x="524.4" y="174" width="9.6" height="26" rx="2"/><text class="t" x="620" y="193">−12.000 đ</text>
+          <text class="t" x="10" y="240">Phí vận chuyển shop chịu</text>
+          <rect class="bar-cut" x="512.4" y="222" width="12" height="26" rx="2"/><text class="t" x="620" y="241">−15.000 đ</text>
+          <text class="t-b" x="10" y="287">Thực nhận</text>
+          <rect class="bar-net" x="190" y="270" width="322.4" height="26" rx="2"/><text class="t-b" x="620" y="289">403.000 đ</text>
+        </svg>
+        <figcaption><b>Hình 2.</b> Từ tiền hàng đến tiền thực nhận. Số liệu minh họa, không phải biểu phí thật của sàn nào.</figcaption>
+      </figure>
+
+      <p>Cách xử lý tôi chọn là lưu <b>mỗi khoản một dòng riêng</b> thay vì gộp thành một cột "phí". Khi có chênh lệch, bạn cần biết khoản nào lệch chứ không phải chỉ biết tổng lệch. Sau đó hệ thống kiểm tra <b>cân bằng từng đơn</b>: tổng các khoản có bằng số tiền sàn thực giải ngân hay không. Nếu lệch quá một ngưỡng nhỏ (ví dụ 1.000 đồng, đủ rộng để bỏ qua sai số làm tròn), đơn vào danh sách ngoại lệ.</p>
+      <p>Một lưu ý quan trọng: đừng tự tính lại phí bằng tỷ lệ. Cách tính khác nhau giữa các sàn và đổi theo thời gian. Hãy lấy số tiền từ dữ liệu sàn trả về, và chỉ dùng công thức của mình để kiểm tra chéo.</p>
+
+      <h2 id="ngoai-le">4. Sáu loại ngoại lệ</h2>
+      <p>Thay vì để người dò cả bảng, tôi cho hệ thống tự phát hiện sáu loại bất thường hay gặp nhất và đẩy vào một danh sách duy nhất.</p>
+
+      <figure class="fig">
+        <svg viewBox="0 0 760 250" role="img" aria-label="Sáu loại ngoại lệ: đơn lệch POS và sàn, SKU chưa map, settlement không cân bằng, chậm giải ngân, phí hoàn và điều chỉnh, hoàn tiền nhưng hàng chưa về">
+          <rect class="s-box" x="10" y="10" width="235" height="108" rx="4"/><text class="t-num" x="24" y="34">01</text><text class="t-b" x="24" y="56">Đơn lệch POS và sàn</text><text class="t-s" x="24" y="78">đơn chỉ có ở một bên,</text><text class="t-s" x="24" y="96">hoặc trạng thái hai bên khác nhau</text>
+          <rect class="s-box" x="262" y="10" width="235" height="108" rx="4"/><text class="t-num" x="276" y="34">02</text><text class="t-b" x="276" y="56">SKU chưa map</text><text class="t-s" x="276" y="78">mã sản phẩm của sàn chưa gắn</text><text class="t-s" x="276" y="96">với mã biến thể trên POS</text>
+          <rect class="s-box" x="514" y="10" width="235" height="108" rx="4"/><text class="t-num" x="528" y="34">03</text><text class="t-b" x="528" y="56">Settlement không cân bằng</text><text class="t-s" x="528" y="78">tiền sàn giải ngân khác tổng</text><text class="t-s" x="528" y="96">các khoản kỳ vọng</text>
+          <rect class="s-box" x="10" y="132" width="235" height="108" rx="4"/><text class="t-num" x="24" y="156">04</text><text class="t-b" x="24" y="178">Chậm giải ngân</text><text class="t-s" x="24" y="200">giao xong quá 14 ngày mà</text><text class="t-s" x="24" y="218">vẫn chưa có tiền</text>
+          <rect class="s-box" x="262" y="132" width="235" height="108" rx="4"/><text class="t-num" x="276" y="156">05</text><text class="t-b" x="276" y="178">Phí hoàn, điều chỉnh</text><text class="t-s" x="276" y="200">dòng âm phát sinh sau</text><text class="t-s" x="276" y="218">khi đã quyết toán</text>
+          <rect class="s-box" x="514" y="132" width="235" height="108" rx="4"/><text class="t-num" x="528" y="156">06</text><text class="t-b" x="528" y="178">Hoàn tiền, hàng chưa về</text><text class="t-s" x="528" y="200">sàn đã hoàn tiền mà quá 7 ngày</text><text class="t-s" x="528" y="218">kho vẫn chưa nhận hàng</text>
+        </svg>
+        <figcaption><b>Hình 3.</b> Sáu loại ngoại lệ. Các ngưỡng 14 ngày và 7 ngày chỉ là ví dụ, nên chỉnh theo từng cửa hàng.</figcaption>
+      </figure>
+
+      <p>Điểm khác biệt nằm ở cách trình bày. Mỗi ngoại lệ luôn đi kèm bốn thứ: <b>số tiền</b>, <b>mã đơn</b>, <b>số ngày tồn đọng</b> và <b>người chịu trách nhiệm xử lý</b>. Nhờ vậy danh sách này hoạt động như một hàng đợi công việc, không phải một báo cáo chỉ để xem.</p>
+
+      <h2 id="tinh-huong">5. Các tình huống và cách xử lý</h2>
+      <h3>Flash sale, ngày đôi 11.11 và 12.12</h3>
+      <p>Hàng trăm đơn đến trong vài giờ, trong khi cập nhật tồn thủ công không theo kịp, nên bán vượt rồi phải hủy. Cách xử lý: giữ hàng ngay khi có đơn mới và tự đẩy tồn khả dụng lên sàn, không chờ người sửa.</p>
+
+      <h3>Cùng một SKU bán ở cửa hàng và trên sàn</h3>
+      <p>Cửa hàng bán hết nhưng sàn vẫn hiện còn hàng, khách đặt xong bị hủy. Cách xử lý: tồn trên sàn là tổng tồn khả dụng của các kho dành cho kênh sàn, và hễ tồn đó đổi thì cập nhật lên sàn. Với nhiều điểm lấy hàng, mỗi đơn được gán đúng kho và cho phép đổi kho trước khi bàn giao, để giữ và trừ tồn đúng nơi.</p>
+
+      <h3>Giao thất bại, hàng hoàn về kho</h3>
+      <p>Nếu hàng về chỉ được nhập lại không qua kiểm, hàng hỏng vẫn bị cộng vào tồn bán. Cách xử lý: phiếu hoàn gắn với đơn gốc, hỗ trợ hoàn một phần, và chỉ cộng tồn khi kho xác nhận hàng đã về và còn bán lại được.</p>
+
+      <h3>Tiền treo và hoàn tiền mất hàng</h3>
+      <p>Đơn đã giao nhưng chưa giải ngân có thể nằm ở sàn nhiều tuần mà không ai để ý. Vì vậy đơn chưa giải ngân quá ngưỡng ngày sẽ tự vào danh sách ngoại lệ. Tương tự, nếu sàn đã hoàn tiền cho khách mà quá ngưỡng ngày kho vẫn chưa nhận hàng, hệ thống ghi một khoản tổn thất gắn mã đơn và cảnh báo để người phụ trách khiếu nại kịp thời.</p>
+
+      <h2 id="nguyen-tac">6. Checklist nhỏ nhưng nên làm sớm</h2>
+      <ul>
+        <li>Tạo đơn từ webhook phải chống trùng. Một sự kiện đến hai lần không được sinh ra hai đơn.</li>
+        <li>SKU chưa map là một ngoại lệ, không phải lỗi âm thầm. Đơn không được rơi mất chỉ vì chưa tìm được mã.</li>
+        <li>Giữ bản gốc dữ liệu sàn trả về, để có bằng chứng khi cần khiếu nại.</li>
+        <li>Công nợ theo tháng phải truy được tới từng mã đơn.</li>
+        <li>Đối soát số dư ví sàn với tài khoản ngân hàng là một bước riêng. Hãy tách phạm vi ngay từ đầu để khỏi phình việc.</li>
+        <li>Mọi sai lệch đều có số tiền, mã đơn, số ngày tồn đọng và người xử lý.</li>
+      </ul>
+
+      <div class="callout warn">
+        <b>Kiểm tra với từng sàn</b>
+        Bài này dùng Shopee làm ví dụ. Trước khi tích hợp một sàn khác, đọc kỹ tài liệu API hiện hành về mốc giải ngân, cách tính phí và cách báo hoàn một phần. Những điểm này khác nhau giữa các sàn và có thể thay đổi.
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">© 2026 Lê Anh Quốc · <a href="../">Về trang chủ</a></div>
+</footer>
+</body>
+</html>
