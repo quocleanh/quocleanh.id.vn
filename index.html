@@ -93,6 +93,7 @@ h2{font-weight:800;font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.2;letter-s
 .card{background:var(--soft);padding:1.75rem;display:flex;flex-direction:column;gap:.9rem;border-top:4px solid var(--ink)}
 .card:nth-child(4n+1){border-top-color:var(--accent)}
 .card .top{display:flex;justify-content:space-between;align-items:baseline}
+.card .top .mono{text-transform:none;letter-spacing:.02em}
 .card .metric{font-weight:900;font-size:2.1rem;letter-spacing:-.03em;line-height:1}
 .card h3{font-weight:700;font-size:1.2rem;line-height:1.35}
 .card p{color:var(--muted);font-size:.95rem}
@@ -211,8 +212,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
         <p class="mono">01 / Về tôi</p>
         <div>
           <h2>Tôi biến yêu cầu nghiệp vụ thành hệ thống chạy được.</h2>
-          <p>Hơn 10 năm qua tôi đi qua nhiều bài toán: nhân sự và tuyển dụng ở FPT Retail và Thế Giới Di Động, website thương mại điện tử ở Topcom, hệ thống COD và hoàn trả chứng từ ở Kerry Express, rồi cổng nội bộ, báo giá và KPI ở Vietceramics.</p>
-          <p>Hiện tôi phụ trách mảng POS và E-commerce của nền tảng SaaS ECOR, viết bằng Golang và Vue.js 3, đồng thời làm các tính năng AI nội bộ tại Vietceramics. Tôi quen làm việc trực tiếp với Sales, Marketing và Operations, và thích hiện đại hóa hệ thống cũ theo từng bước thay vì viết lại từ đầu.</p>
+          <p>Hơn 10 năm qua tôi đi qua nhiều bài toán: nhân sự và tuyển dụng ở FPT Retail và Thế Giới Di Động, website thương mại điện tử ở Topcom, hệ thống COD và hoàn trả chứng từ ở Kerry Express, rồi tại Vietceramics: hệ thống web nội bộ, các tính năng AI và ứng dụng AR phối gạch cho đội kinh doanh.</p>
+          <p>Bên cạnh công việc chính, tôi tự xây dựng một nền tảng SaaS đa dịch vụ như dự án cá nhân, phụ trách mảng POS và E-commerce, viết bằng Golang và Vue.js 3. Còn ở công việc chính, tôi đưa AI vào quy trình của đội kinh doanh. Tôi quen làm việc trực tiếp với Sales, Marketing và Operations, và thích hiện đại hóa hệ thống cũ theo từng bước thay vì viết lại từ đầu.</p>
         </div>
       </div>
     </section>
@@ -224,13 +225,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
           <h2>Những hệ thống tôi tự hào</h2>
           <div class="cards">
             <article class="card">
-              <div class="top"><span class="metric">7 phân hệ</span><span class="mono">ECOR SaaS</span></div>
+              <div class="top"><span class="metric">7 phân hệ</span><span class="mono">Dự án cá nhân</span></div>
               <h3>Nền tảng SaaS đa dịch vụ trên một hệ dữ liệu</h3>
               <p>POS, ECOM, WMS, TMS, CRM, HRM và Kế toán dùng chung dữ liệu cho bán lẻ, phân phối, TMĐT, vận tải và 3PL. Phân quyền theo vai trò cho từng chi nhánh, báo cáo doanh thu và tồn kho cho quản lý.</p>
               <ul class="tags"><li>Golang</li><li>Gin</li><li>GORM</li><li>PostgreSQL</li><li>Vue 3</li><li>RBAC</li></ul>
             </article>
             <article class="card">
-              <div class="top"><span class="metric">4 + 4</span><span class="mono">ECOR Ecom</span></div>
+              <div class="top"><span class="metric">4 + 4</span><span class="mono">Dự án cá nhân</span></div>
               <h3>Nối 4 sàn TMĐT và 4 đơn vị vận chuyển</h3>
               <p>Shopee, TikTok Shop, Lazada, Tiki cùng Viettel Post, GHTK, GHN, J&amp;T Express. Đồng bộ đơn, tồn kho và đối soát; khuyến mãi dùng chung cho POS, web và sàn.</p>
               <ul class="tags"><li>REST API</li><li>Đối soát</li><li>RBAC</li></ul>
@@ -265,10 +266,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
         <div>
           <h2>Từ hệ thống nhân sự đến nền tảng SaaS</h2>
           <ol class="tl">
-            <li><span class="mono">2026 – nay</span><h3>Senior Software Engineer, POS &amp; E-commerce</h3><p class="co">Nền tảng SaaS ECOR</p>
-              <ul><li>POS, ECOM, khuyến mãi đa kênh, phân quyền và báo cáo trên cùng một hệ dữ liệu.</li><li>Viết API và tài liệu tích hợp cho đối tác.</li></ul></li>
             <li><span class="mono">2020 – nay</span><h3>Senior Software Developer</h3><p class="co">Vietceramics JSC</p>
-              <ul><li>Dẫn dắt hệ thống web dùng chung: cổng nội bộ, quản lý tài liệu, báo giá, KPI.</li><li>Làm tính năng AI nội bộ: tìm gạch bằng hình ảnh, chatbot RAG.</li></ul></li>
+              <ul><li>Làm các tính năng AI cho đội kinh doanh: tìm gạch bằng hình ảnh và chatbot RAG trả lời từ tài liệu công ty.</li><li>Xây ứng dụng iOS AR (Swift, ARKit, RealityKit): dùng LiDAR nhận diện bề mặt và phủ mẫu gạch đúng kích thước thật.</li><li>Dẫn dắt các hệ thống web dùng chung: cổng nội bộ, quản lý tài liệu, báo giá, KPI.</li></ul></li>
+            <li><span class="mono">1 năm</span><h3>Xây dựng nền tảng SaaS POS &amp; E-commerce</h3><p class="co">Dự án cá nhân</p>
+              <ul><li>POS, ECOM, khuyến mãi đa kênh, phân quyền và báo cáo trên cùng một hệ dữ liệu.</li><li>Viết API và tài liệu tích hợp cho đối tác.</li></ul></li>
             <li><span class="mono">6 tháng</span><h3>Project Manager</h3><p class="co">GOONMA</p>
               <ul><li>Quản lý dự án GOONMA, nền tảng bot giao dịch tự động cho cả Web2 và Web3.</li><li>Người dùng tự động hóa giao dịch theo chiến lược bot cá nhân hoặc sao chép bot từ cộng đồng.</li></ul></li>
             <li><span class="mono">2019 – 2020</span><h3>Software Developer</h3><p class="co">Kerry Express Việt Nam</p>
